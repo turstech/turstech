@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТУРСТЕХ — Автономные термохимические технологии для скважин</title>
+<meta name="description" content="Автономные термохимические технологии для очистки и интенсификации нефтяных и газовых скважин. Удаление гидратных и парафиновых пробок без СПО и тяжёлой техники.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET & BASE ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e15;
+  --bg-2:#0e141e;
+  --bg-3:#121a26;
+  --surface:#0f1620;
+  --border:rgba(255,255,255,.09);
+  --border-strong:rgba(255,255,255,.16);
+  --text:#e9eef6;
+  --text-dim:#9aa7b8;
+  --text-mute:#6b7889;
+  --accent:#ff6a2b;
+  --accent-2:#ffa14a;
+  --accent-soft:rgba(255,106,43,.12);
+  --radius:16px;
+  --radius-sm:10px;
+  --maxw:1200px;
+  --font:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::selection{background:var(--accent);color:#0a0e15}
+
+/* ============ LAYOUT HELPERS ============ */
+.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.section{padding:96px 0;position:relative}
+.section--tight{padding:64px 0}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mute)}
+
+/* ============ HEADER ============ */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  background:rgba(10,14,21,.55);
+  border-bottom:1px solid transparent;
+  transition:background .35s var(--ease),border-color .35s var(--ease);
+}
+.header.scrolled{background:rgba(10,14,21,.88);border-bottom-color:var(--border)}
+.header__inner{
+  display:flex;align-items:center;justify-content:space-between;
+  height:72px;
+}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.02em}
+.logo__mark{
+  width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#0a0e15;font-family:var(--mono);font-weight:700;font-size:1rem;
+  box-shadow:0 6px 22px rgba(255,106,43,.35);
+}
+.logo__text{display:flex;flex-direction:column;line-height:1.1}
+.logo__text b{font-size:1.02rem}
+.logo__text span{font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;color:var(--text-mute);text-transform:uppercase;font-weight:500}
+.nav{display:flex;align-items:center;gap:32px}
+.nav__links{display:flex;gap:28px}
+.nav__links a{font-size:.92rem;color:var(--text-dim);font-weight:500;position:relative;transition:color .25s}
+.nav__links a::after{
+  content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;
+  background:var(--accent);transition:width .3s var(--ease);
+}
+.nav__links a:hover{color:var(--text)}
+.nav__links a:hover::after{width:100%}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 22px;border-radius:100px;font-weight:600;font-size:.9rem;
+  transition:transform .25s var(--ease),box-shadow .25s,background .25s,color .25s;
+  white-space:nowrap;
+}
+.btn--primary{background:var(--accent);color:#0a0e15;box-shadow:0 8px 24px rgba(255,106,43,.3)}
+.btn--primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,106,43,.42);background:var(--accent-2)}
+.btn--ghost{border:1px solid var(--border-strong);color:var(--text)}
+.btn--ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.btn--block{width:100%}
+.menu-toggle{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--border-strong);place-items:center}
+.menu-toggle span{display:block;width:20px;height:2px;background:var(--text);position:relative;transition:.3s}
+.menu-toggle span::before,.menu-toggle span::after{content:'';position:absolute;left:0;width:20px;height:2px;background:var(--text);transition:.3s}
+.menu-toggle span::before{top:-6px}
+.menu-toggle span::after{top:6px}
+.menu-toggle.open span{background:transparent}
+.menu-toggle.open span::before{top:0;transform:rotate(45deg)}
+.menu-toggle.open span::after{top:0;transform:rotate(-45deg)}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;padding:160px 0 100px;
+  background:
+    radial-gradient(1100px 600px at 78% -10%,rgba(255,106,43,.16),transparent 60%),
+    radial-gradient(900px 500px at 0% 20%,rgba(60,120,255,.08),transparent 55%),
+    var(--bg);
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 75%);
+  -webkit-mask-image:radial-gradient(circle at 50% 30%,#000 0%,transparent 75%);
+}
+.hero__inner{position:relative;z-index:2;max-width:880px}
+.hero__badge{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:7px 16px;border-radius:100px;
+  border:1px solid var(--border-strong);
+  background:rgba(255,255,255,.03);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:26px;
+}
+.hero__badge .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(255,106,43,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,106,43,.6)}70%{box-shadow:0 0 0 10px rgba(255,106,43,0)}100%{box-shadow:0 0 0 0 rgba(255,106,43,0)}}
+.hero h1{
+  font-size:clamp(2.1rem,5.4vw,4rem);line-height:1.08;font-weight:800;letter-spacing:-.02em;
+  margin-bottom:22px;
+}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative}
+.hero p.lead{font-size:clamp(1rem,1.6vw,1.2rem);color:var(--text-dim);max-width:640px;margin-bottom:36px}
+.hero__actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:64px}
+.hero__stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:720px}
+.stat{background:var(--bg-2);padding:22px 24px}
+.stat b{display:block;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800;letter-spacing:-.02em;color:var(--text)}
+.stat b span{color:var(--accent);font-size:.7em;font-weight:700}
+.stat small{color:var(--text-mute);font-size:.8rem;font-family:var(--mono);letter-spacing:.06em}
+
+/* ============ SECTION HEADER ============ */
+.shead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:56px}
+.shead__l{max-width:640px}
+.shead .mono{display:block;margin-bottom:14px;color:var(--accent)}
+.shead h2{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.12;font-weight:800;letter-spacing:-.02em}
+.shead h2 + p{margin-top:16px;color:var(--text-dim);font-size:1.02rem}
+.shead__r{flex-shrink:0}
+
+/* ============ TECH CARDS ============ */
+.cards-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.tcard{
+  background:linear-gradient(180deg,var(--bg-2),var(--surface));
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:32px 28px;position:relative;overflow:hidden;
+  transition:border-color .3s var(--ease),transform .3s var(--ease),box-shadow .3s;
+}
+.tcard::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,106,43,.4),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s;pointer-events:none}
+.tcard:hover{transform:translateY(-4px);border-color:var(--border-strong);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.tcard:hover::after{opacity:1}
+.tcard__num{font-family:var(--mono);font-size:.78rem;color:var(--accent);letter-spacing:.16em;margin-bottom:20px;display:block}
+.tcard h3{font-size:1.18rem;font-weight:700;margin-bottom:12px;letter-spacing:-.01em}
+.tcard p{color:var(--text-dim);font-size:.94rem}
+
+/* ============ ABOUT ============ */
+.about{background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.cards-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.acard{background:var(--bg-2);padding:28px 24px;transition:background .3s}
+.acard:hover{background:var(--bg-3)}
+.acard .mono{color:var(--accent);display:block;margin-bottom:18px;font-size:.68rem}
+.acard h3{font-size:1.05rem;font-weight:700;margin-bottom:10px}
+.acard p{color:var(--text-dim);font-size:.9rem;line-height:1.55}
+
+/* ============ PRODUCTS ============ */
+.products__grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.pcard{
+  background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);
+  display:flex;flex-direction:column;overflow:hidden;position:relative;
+  transition:border-color .3s,transform .3s var(--ease),box-shadow .3s;
+}
+.pcard:hover{transform:translateY(-4px);border-color:var(--border-strong);box-shadow:0 18px 44px rgba(0,0,0,.4)}
+.pcard__top{padding:26px 26px 0}
+.pcard__code{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--accent);display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.pcard__code span:last-child{color:var(--text-mute);font-size:.64rem}
+.pcard h3{font-size:1.22rem;font-weight:700;margin-bottom:10px;letter-spacing:-.01em}
+.pcard__desc{color:var(--text-dim);font-size:.92rem;padding:0 26px}
+.pcard ul{list-style:none;padding:20px 26px 0;display:flex;flex-direction:column;gap:12px}
+.pcard ul li{position:relative;padding-left:26px;font-size:.9rem;color:var(--text-dim)}
+.pcard ul li::before{content:'';position:absolute;left:0;top:.55em;width:12px;height:2px;background:var(--accent);border-radius:2px}
+.pcard__metric{
+  margin:auto 26px 0;padding:20px 0;border-top:1px solid var(--border);
+  display:flex;align-items:baseline;gap:10px;
+}
+.pcard__metric b{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;color:var(--text);line-height:1}
+.pcard__metric small{color:var(--text-mute);font-size:.78rem;font-family:var(--mono);letter-spacing:.04em;line-height:1.3}
+.pcard__cta{margin:0 26px 26px;padding-top:20px;border-top:1px solid var(--border)}
+.pcard__cta a{font-weight:600;font-size:.9rem;color:var(--accent);display:inline-flex;align-items:center;gap:8px;transition:gap .25s}
+.pcard__cta a:hover{gap:14px}
+.pcard__cta a::after{content:'→'}
+
+/* ============ ADVANTAGES ============ */
+.adv{background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.adv__grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.adv__item{
+  display:flex;gap:22px;padding:28px;border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);transition:border-color .3s,background .3s;
+}
+.adv__item:hover{border-color:var(--border-strong);background:var(--bg-3)}
+.adv__item:last-child{grid-column:1/-1}
+.adv__num{font-family:var(--mono);font-size:1.6rem;font-weight:600;color:var(--accent);line-height:1;flex-shrink:0;width:56px}
+.adv__body h3{font-size:1.08rem;font-weight:700;margin-bottom:8px}
+.adv__body p{color:var(--text-dim);font-size:.92rem}
+
+/* ============ FORM / CTA ============ */
+.cta{position:relative;overflow:hidden}
+.cta::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(700px 400px at 80% 0%,rgba(255,106,43,.14),transparent 60%);
+  pointer-events:none;
+}
+.cta__wrap{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.cta__intro h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin-bottom:18px}
+.cta__intro p{color:var(--text-dim);margin-bottom:32px;max-width:440px}
+.cta__points{display:flex;flex-direction:column;gap:18px;list-style:none}
+.cta__points li{display:flex;gap:14px;align-items:flex-start;font-size:.94rem}
+.cta__points li .mono{color:var(--accent);flex-shrink:0;padding-top:2px}
+.cta__points li b{font-weight:700;display:block;margin-bottom:2px;font-size:.96rem}
+.cta__points li span{color:var(--text-dim);font-size:.88rem;display:block}
+
+.form{
+  background:var(--bg-2);border:1px solid var(--border-strong);border-radius:20px;
+  padding:36px;box-shadow:0 24px 60px rgba(0,0,0,.4);
+}
+.form__head{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px;gap:16px}
+.form__head .mono{color:var(--accent)}
+.form__head .badge{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;color:var(--text-mute);border:1px solid var(--border);padding:5px 10px;border-radius:100px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--text-dim);margin-bottom:8px;letter-spacing:.02em}
+.field input,.field textarea{
+  width:100%;background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius-sm);
+  padding:13px 16px;color:var(--text);font-family:inherit;font-size:.94rem;
+  transition:border-color .25s,box-shadow .25s;
+}
+.field input::placeholder,.field textarea::placeholder{color:var(--text-mute)}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.field textarea{resize:vertical;min-height:96px}
+.field.invalid input,.field.invalid textarea{border-color:#ff4d4d}
+.field .err{display:none;color:#ff6b6b;font-size:.76rem;margin-top:6px}
+.field.invalid .err{display:block}
+.check{display:flex;gap:12px;align-items:flex-start;margin:18px 0 22px;font-size:.82rem;color:var(--text-dim)}
+.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.check a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.form__note{font-size:.74rem;color:var(--text-mute);text-align:center;margin-top:14px;line-height:1.5}
+.form__success{
+  display:none;padding:28px;border-radius:var(--radius-sm);
+  background:rgba(46,204,113,.08);border:1px solid rgba(46,204,113,.35);
+  color:#a8e6c1;font-size:.94rem;text-align:center;
+}
+.form.sent .form__body{display:none}
+.form.sent .form__success{display:block}
+
+/* ============ FOOTER ============ */
+.footer{background:var(--bg-2);border-top:1px solid var(--border);padding:64px 0 0}
+.footer__grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:48px;padding-bottom:48px}
+.footer__brand p{color:var(--text-dim);font-size:.9rem;margin-top:18px;max-width:320px}
+.footer__status{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:8px 14px;border:1px solid var(--border);border-radius:100px;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim)}
+.footer__status .dot{width:7px;height:7px;border-radius:50%;background:#2ecc71}
+.footer h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--text-mute);margin-bottom:18px}
+.footer__list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.footer__list a,.footer__list span{color:var(--text-dim);font-size:.9rem;transition:color .2s}
+.footer__list a:hover{color:var(--accent)}
+.footer__bottom{border-top:1px solid var(--border);padding:24px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center}
+.footer__bottom p{color:var(--text-mute);font-size:.8rem}
+.footer__bottom .mono{font-size:.64rem}
+
+/* ============ REVEAL ANIMATION ============ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1024px){
+  .cards-4{grid-template-columns:repeat(2,1fr)}
+  .cta__wrap{grid-template-columns:1fr;gap:44px}
+  .footer__grid{grid-template-columns:1fr 1fr}
+  .footer__brand{grid-column:1/-1}
+}
+@media(max-width:860px){
+  .nav__links{display:none}
+  .menu-toggle{display:grid}
+  .nav .btn{display:none}
+  .nav.open{
+    position:fixed;top:72px;left:0;right:0;
+    background:rgba(10,14,21,.98);backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    flex-direction:column;align-items:stretch;gap:0;
+    padding:16px 24px 28px;
+  }
+  .nav.open .nav__links{display:flex;flex-direction:column;gap:0;margin-bottom:16px}
+  .nav.open .nav__links a{padding:14px 0;border-bottom:1px solid var(--border);font-size:1.02rem}
+  .nav.open .btn{display:inline-flex}
+  .section{padding:72px 0}
+  .hero{padding:130px 0 80px}
+  .hero__stats{grid-template-columns:1fr;max-width:none}
+  .stat{padding:18px 20px}
+  .cards-3,.products__grid,.adv__grid{grid-template-columns:1fr}
+  .adv__item:last-child{grid-column:auto}
+  .shead{margin-bottom:40px}
+  .form{padding:26px}
+}
+@media(max-width:560px){
+  .container{padding:0 18px}
+  .cards-4{grid-template-columns:1fr}
+  .footer__grid{grid-template-columns:1fr;gap:32px}
+  .hero__actions{flex-direction:column;align-items:stretch}
+  .hero__actions .btn{width:100%}
+  .acard{padding:22px 20px}
+  .tcard{padding:26px 22px}
+  .pcard__top{padding:22px 22px 0}
+  .pcard__desc{padding:0 22px}
+  .pcard ul{padding:18px 22px 0}
+  .pcard__metric{margin:auto 22px 0}
+  .pcard__cta{margin:0 22px 22px}
+  .adv__item{padding:22px}
+  .footer__bottom{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="header">
+  <div class="container header__inner">
+    <a href="#top" class="logo" aria-label="ТУРСТЕХ — на главную">
+      <span class="logo__mark">Т</span>
+      <span class="logo__text"><b>ТУРСТЕХ</b><span>НПП · Сколково</span></span>
+    </a>
+    <nav class="nav" id="nav">
+      <div class="nav__links">
+        <a href="#technology">Технология</a>
+        <a href="#about">О компании</a>
+        <a href="#products">Продукция</a>
+        <a href="#advantages">Преимущества</a>
+        <a href="#contact">Контакты</a>
+      </div>
+      <a href="#contact" class="btn btn--primary">Получить КП</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false">
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container hero__inner">
+      <span class="hero__badge"><span class="dot"></span>Участник проекта «Сколково»</span>
+      <h1>Автономные <em>термохимические</em> технологии для скважин</h1>
+      <p class="lead">Повышение эффективности добычи, удаление гидратных и парафиновых пробок без сложного спуско-подъёмного оборудования и тяжёлой техники. Решения для главных инженеров и технологов.</p>
+      <div class="hero__actions">
+        <a href="#contact" class="btn btn--primary">Запросить техническую консультацию</a>
+        <a href="#products" class="btn btn--ghost">Получить КП</a>
+      </div>
+      <div class="hero__stats">
+        <div class="stat"><b>45<span> г/мин</span></b><small>скорость разложения гидратов</small></div>
+        <div class="stat"><b>&gt;100<span> °C</span></b><small>нагрев за 1 час</small></div>
+        <div class="stat"><b>0<span> СПО</span></b><small>без спуско-подъёмных операций</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TECHNOLOGY ============ -->
+  <section class="section" id="technology">
+    <div class="container">
+      <div class="shead reveal">
+        <div class="shead__l">
+          <span class="mono">// Технология</span>
+          <h2>Три принципа, на которых держится результат</h2>
+        </div>
+      </div>
+      <div class="cards-3">
+        <article class="tcard reveal">
+          <span class="tcard__num">01</span>
+          <h3>Полностью автономные источники тепла</h3>
+          <p>Обеспечивают высокую эффективность без внешних энергозатрат.</p>
+        </article>
+        <article class="tcard reveal">
+          <span class="tcard__num">02</span>
+          <h3>Разработано в Красноярске</h3>
+          <p>Собственная научно-производственная база и контроль качества на каждом этапе синтеза.</p>
+        </article>
+        <article class="tcard reveal">
+          <span class="tcard__num">03</span>
+          <h3>Без использования СПО</h3>
+          <p>Минимизация затрат на тяжёлую технику и сокращение времени работ.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="section about" id="about">
+    <div class="container">
+      <div class="shead reveal">
+        <div class="shead__l">
+          <span class="mono">// Научно-производственное предприятие</span>
+          <h2>ООО НПП «ТУРСТЕХ»: инженерные решения для нефтегазовой отрасли</h2>
+          <p>Разработка и производство специализированных термохимических материалов и оборудования для интенсификации добычи в сложных условиях. Мы внедряем наукоёмкие автономные технологии, позволяющие ликвидировать гидратные пробки и удалять АСПО без привлечения тяжёлого флота и спуско-подъёмных операций.</p>
+        </div>
+        <div class="shead__r">
+          <a href="#contact" class="btn btn--ghost">Связаться с инженерами</a>
+        </div>
+      </div>
+      <div class="cards-4">
+        <article class="acard reveal">
+          <span class="mono">SEC-01</span>
+          <h3>Производственная база</h3>
+          <p>Собственная научно-производственная база и современные лаборатории в Красноярске позволяют контролировать качество на каждом этапе синтеза составов.</p>
+        </article>
+        <article class="acard reveal">
+          <span class="mono">SEC-02</span>
+          <h3>Резидент «Сколково»</h3>
+          <p>Статус участника проекта Инновационного центра «Сколково» подтверждает технологическую новизну и полную патентную чистоту разработок.</p>
+        </article>
+        <article class="acard reveal">
+          <span class="mono">SEC-03</span>
+          <h3>Индивидуальный подход</h3>
+          <p>Разрабатываем уникальные рецептуры и технологические регламенты, адаптированные под конкретные условия скважин и геологические особенности месторождений.</p>
+        </article>
+        <article class="acard reveal">
+          <span class="mono">SEC-04</span>
+          <h3>Прямое сотрудничество</h3>
+          <p>Работаем напрямую с инженерами и технологами добывающих компаний, обеспечивая оперативное внедрение решений и техническую поддержку.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCTS ============ -->
+  <section class="section" id="products">
+    <div class="container">
+      <div class="shead reveal">
+        <div class="shead__l">
+          <span class="mono">// Продукция и технологические решения</span>
+          <h2>Инновационные термохимические разработки</h2>
+          <p>Собственные запатентованные решения для интенсификации добычи, ремонта скважин и эффективной ликвидации гидратных отложений.</p>
+        </div>
+        <div class="shead__r">
+          <a href="#contact" class="btn btn--ghost">Запрос инжиниринговых данных</a>
+        </div>
+      </div>
+
+      <div class="products__grid">
+        <!-- MOD-01 -->
+        <article class="pcard reveal">
+          <div class="pcard__top">
+            <div class="pcard__code"><span>MOD-01 // ТХ-СЭР</span><span>SNG</span></div>
+            <h3>Снаряд экзотермический растворимый</h3>
+          </div>
+          <p class="pcard__desc">Безопасная ликвидация глухих газовых гидратных пробок в скважинах и шлейфах.</p>
+          <ul>
+            <li>Автономная химическая реакция без подачи реагентов с устья</li>
+            <li>Полное растворение в пластовой среде без остатка</li>
+            <li>Применяется для ликвидации глухих пробок любой сложности</li>
+          </ul>
+          <div class="pcard__metric">
+            <b>45</b><small>г/мин — скорость разложения гидратных отложений</small>
+          </div>
+          <div class="pcard__cta"><a href="#contact">Запросить ТТХ и регламент</a></div>
+        </article>
+
+        <!-- MOD-02 -->
+        <article class="pcard reveal">
+          <div class="pcard__top">
+            <div class="pcard__code"><span>MOD-02 // ТХ-СКР</span><span>НКТ</span></div>
+            <h3>Термохимический скребок</h3>
+          </div>
+          <p class="pcard__desc">Эффективная очистка насосно-компрессорных труб (НКТ) от асфальтосмолопарафиновых отложений (АСПО).</p>
+          <ul>
+            <li>Сочетание термического расплавления и механической очистки</li>
+            <li>Многократное применение с быстрой перезарядкой заряда</li>
+            <li>Эффективен против застарелых парафиновых отложений</li>
+          </ul>
+          <div class="pcard__metric">
+            <b>&gt;100<small style="font-size:.5em"> °C</small></b><small>температура нагрева в течение 1 часа</small>
+          </div>
+          <div class="pcard__cta"><a href="#contact">Запросить ТТХ и регламент</a></div>
+        </article>
+
+        <!-- SYS-03 -->
+        <article class="pcard reveal">
+          <div class="pcard__top">
+            <div class="pcard__code"><span>SYS-03 // ТХ-ОПЗ</span><span>ОПЗ</span></div>
+            <h3>Технология ОПЗ и обучающий комплекс</h3>
+          </div>
+          <p class="pcard__desc">Термохимическая интенсификация добычи, глубокий прогрев призабойной зоны и квалифицированная подготовка персонала.</p>
+          <ul>
+            <li>Работа без ГНКТ для вертикальных скважин или с ГНКТ для горизонтальных</li>
+            <li>Глубокий прогрев призабойной зоны пласта реакционным наконечником</li>
+            <li>Полный цикл обучения персонала от инструктажа до аттестации</li>
+          </ul>
+          <div class="pcard__metric">
+            <b>70–80<small style="font-size:.5em"> °C</small></b><small>локальный нагрев пласта (и более)</small>
+          </div>
+          <div class="pcard__cta"><a href="#contact">Запросить ТТХ и регламент</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ADVANTAGES ============ -->
+  <section class="section adv" id="advantages">
+    <div class="container">
+      <div class="shead reveal">
+        <div class="shead__l">
+          <span class="mono">// Engineering &amp; Technology Excellence</span>
+          <h2>Технологические и экономические преимущества</h2>
+          <p>Почему нефтегазовые и сервисные компании выбирают решения НПП «ТУРСТЕХ» для интенсификации добычи и обслуживания скважинного фонда.</p>
+        </div>
+      </div>
+      <div class="adv__grid">
+        <div class="adv__item reveal">
+          <div class="adv__num">01</div>
+          <div class="adv__body">
+            <h3>Очистка скважин без СПО и тяжёлого оборудования</h3>
+            <p>Существенное сокращение затрат на флот ГНКТ, вышкомонтажные работы и мобилизацию тяжёлой техники за счёт исключения спуско-подъёмных операций.</p>
+          </div>
+        </div>
+        <div class="adv__item reveal">
+          <div class="adv__num">02</div>
+          <div class="adv__body">
+            <h3>Повышенная промышленная безопасность</h3>
+            <p>Минимизация аварийных рисков и взрывопожароопасности при удалении глухих гидратных пробок благодаря управляемой экзотермической реакции и отсутствию экстремальных перепадов давления.</p>
+          </div>
+        </div>
+        <div class="adv__item reveal">
+          <div class="adv__num">03</div>
+          <div class="adv__body">
+            <h3>Полностью автономные химические источники тепла</h3>
+            <p>Работа реагентов и зарядов не зависит от внешних силовых кабелей, насосных установок и подачи теплоносителей с устья скважины, что обеспечивает независимость операций.</p>
+          </div>
+        </div>
+        <div class="adv__item reveal">
+          <div class="adv__num">04</div>
+          <div class="adv__body">
+            <h3>Высокая эффективность локализации</h3>
+            <p>Тепловая энергия и реагенты выделяются строго в интервале гидратной или парафиновой пробки, исключая нецелевое рассеивание энергии по всему стволу скважины.</p>
+          </div>
+        </div>
+        <div class="adv__item reveal">
+          <div class="adv__num">05</div>
+          <div class="adv__body">
+            <h3>Увеличение глубины скребкования и МРП</h3>
+            <p>Эффективное очищение глубоких интервалов НКТ, снижение частоты внеплановых ремонтов и стабилизация дебита добывающих скважин для долгосрочной эксплуатации.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT / FORM ============ -->
+  <section class="section cta" id="contact">
+    <div class="container">
+      <div class="cta__wrap">
+        <div class="cta__intro reveal">
+          <span class="mono" style="display:block;margin-bottom:14px;color:var(--accent)">// Запрос 2026</span>
+          <h2>Получить техническую документацию и расчёт эффективности</h2>
+          <p>Оставьте заявку на подбор термохимических составов, расчёт технологической эффективности для вашей скважины и получение полного комплекта паспортов безопасности и ТУ.</p>
+          <ul class="cta__points">
+            <li>
+              <span class="mono">01</span>
+              <div><b>Инженерная поддержка</b><span>Гарантированный ответ ведущего инженера-технолога в течение 1 рабочего дня.</span></div>
+            </li>
+            <li>
+              <span class="mono">02</span>
+              <div><b>Документация</b><span>Предоставление полных технологических регламентов и ТТХ материалов для проектных институтов.</span></div>
+            </li>
+            <li>
+              <span class="mono">03</span>
+              <div><b>Расчёт под ГТУ</b><span>Индивидуальный расчёт под конкретные геолого-технические условия скважины и пласта.</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <form class="form reveal" id="requestForm" novalidate>
+          <div class="form__head">
+            <span class="mono">DOC // REQ-2026</span>
+            <span class="badge">SECURE TRANSFER</span>
+          </div>
+          <div class="form__body">
+            <div class="field">
+              <label for="name">Имя / организация</label>
+              <input type="text" id="name" name="name" placeholder="Константин Смирнов / ПАО Нефтехим" autocomplete="name">
+              <span class="err">Укажите имя или организацию</span>
+            </div>
+            <div class="field">
+              <label for="email">Корпоративный email</label>
+              <input type="email" id="email" name="email" placeholder="engineer@company.ru" autocomplete="email">
+              <span class="err">Укажите корректный email</span>
+            </div>
+            <div class="field">
+              <label for="phone">Телефон для связи</label>
+              <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="tel">
+              <span class="err">Укажите телефон</span>
+            </div>
+            <div class="field">
+              <label for="message">Параметры объекта / запрос</label>
+              <textarea id="message" name="message" placeholder="Укажите тип задачи, условия пласта или спецификацию требуемых термохимических материалов..."></textarea>
+              <span class="err">Опишите задачу</span>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="consent" name="consent">
+              <span>Я принимаю <a href="#" onclick="return false">Положение</a> и даю <a href="#" onclick="return false">Согласие на обработку персональных данных</a></span>
+            </label>
+            <span class="err" id="consentErr" style="display:none;color:#ff6b6b;font-size:.76rem;margin:-12px 0 14px">Необходимо согласие на обработку данных</span>
+            <button type="submit" class="btn btn--primary btn--block">Отправить технический запрос</button>
+            <p class="form__note">Нажимая кнопку, вы даёте согласие на обработку персональных данных в соответствии с политикой конфиденциальности.</p>
+          </div>
+          <div class="form__success" role="status">
+            <strong>Запрос отправлен.</strong><br>Ведущий инженер-технолог свяжется с вами в течение 1 рабочего дня.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a href="#top" class="logo">
+          <span class="logo__mark">Т</span>
+          <span class="logo__text"><b>ТУРСТЕХ</b><span>НПП · Сколково</span></span>
+        </a>
+        <p>Автономные термохимические технологии для очистки и интенсификации нефтяных и газовых скважин.</p>
+        <span class="footer__status"><span class="dot"></span>Участник проекта «Сколково»</span>
+      </div>
+      <div>
+        <h4>Связь и реквизиты</h4>
+        <ul class="footer__list">
+          <li><a href="tel:+79082037983">+7 (908) 203-79-83</a></li>
+          <li><a href="mailto:exoterm@rambler.ru">exoterm@rambler.ru</a></li>
+          <li><span>Пн–Пт: 09:00 – 18:00 (МСК+4)</span></li>
+          <li><span>г. Красноярск</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Юридические данные</h4>
+        <ul class="footer__list">
+          <li><span>ООО НПП «ТУРСТЕХ»</span></li>
+          <li><span>ИНН: 2461050818</span></li>
+          <li><span>Производственная база: г. Красноярск</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© 2026 ООО НПП «ТУРСТЕХ». Все права защищены.</p>
+      <span class="mono">SYS_SPEC // 2026-ENG-RND</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- Header scroll state ---------- */
+  var header = document.getElementById('header');
+  var onScroll = function(){
+    if (window.scrollY > 12) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  /* ---------- Mobile menu ---------- */
+  var toggle = document.getElementById('menuToggle');
+  var nav = document.getElementById('nav');
+  toggle.addEventListener('click', function(){
+    var open = nav.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  nav.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      if (nav.classList.contains('open')){
+        nav.classList.remove('open');
+        toggle.classList.remove('open');
+        toggle.setAttribute('aria-expanded','false');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+
+  /* ---------- Reveal on scroll ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.12, rootMargin:'0px 0px -40px 0px'});
+    reveals.forEach(function(el){ io.observe(el); });
+  } else {
+    reveals.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- Form validation ---------- */
+  var form = document.getElementById('requestForm');
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function setInvalid(field, invalid){
+    var wrap = field.closest('.field');
+    if (wrap) wrap.classList.toggle('invalid', invalid);
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var ok = true;
+
+    var name = document.getElementById('name');
+    var email = document.getElementById('email');
+    var phone = document.getElementById('phone');
+    var message = document.getElementById('message');
+    var consent = document.getElementById('consent');
+    var consentErr = document.getElementById('consentErr');
+
+    var nameBad = name.value.trim().length < 2;
+    setInvalid(name, nameBad); if (nameBad) ok = false;
+
+    var emailBad = !emailRe.test(email.value.trim());
+    setInvalid(email, emailBad); if (emailBad) ok = false;
+
+    var phoneBad = phone.value.replace(/\D/g,'').length < 10;
+    setInvalid(phone, phoneBad); if (phoneBad) ok = false;
+
+    var msgBad = message.value.trim().length < 5;
+    setInvalid(message, msgBad); if (msgBad) ok = false;
+
+    consentErr.style.display = consent.checked ? 'none' : 'block';
+    if (!consent.checked) ok = false;
+
+    if (!ok){
+      var firstBad = form.querySelector('.field.invalid input, .field.invalid textarea');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    // Имитация отправки (нет бэкенда)
+    var btn = form.querySelector('button[type="submit"]');
+    btn.disabled = true;
+    btn.textContent = 'Отправка…';
+
+    setTimeout(function(){
+      form.classList.add('sent');
+      form.scrollIntoView({behavior:'smooth', block:'center'});
+    }, 700);
+  });
+
+  // Снимаем ошибку при вводе
+  form.querySelectorAll('input, textarea').forEach(function(el){
+    el.addEventListener('input', function(){
+      var wrap = el.closest('.field');
+      if (wrap) wrap.classList.remove('invalid');
+      if (el.id === 'consent') document.getElementById('consentErr').style.display = 'none';
+    });
+  });
+
+  /* ---------- Плавный скролл с учётом фикс. хедера ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(link){
+    link.addEventListener('click', function(e){
+      var id = this.getAttribute('href');
+      if (id === '#' || id.length < 2) return;
+      var target = document.querySelector(id);
+      if (!target) return;
+      e.preventDefault();
+      var offset = 72;
+      var top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({top: top, behavior: 'smooth'});
+    });
+  });
+})();
+</script>
+</body>
+</html>
